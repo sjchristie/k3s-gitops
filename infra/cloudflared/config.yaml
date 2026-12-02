@@ -7,5 +7,4 @@ ingress:
     service: https://cilium-gateway-gateway-external.gateway.svc.cluster.local:443
     originRequest:
       originServerName: demo.christiehome.work
-      noTLSVerify: true
   - service: http_status:404
