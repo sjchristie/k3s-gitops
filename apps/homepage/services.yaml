@@ -8,3 +8,12 @@
     - SearXNG:
         href: https://searxng.christiehome.work
         description: Private search
+    - Grafana:
+        href: https://grafana.christiehome.work
+        description: Dashboards
+    - Prometheus:
+        href: https://prometheus.christiehome.work
+        description: Metrics
+    - Alertmanager:
+        href: https://alertmanager.christiehome.work
+        description: Alerts
