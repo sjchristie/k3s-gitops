@@ -1,0 +1,133 @@
+# k3s-gitops: a Raspberry Pi 5 Kubernetes cluster, built by hand and then run from Git
+
+A [K3s](https://k3s.io/) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
+
+The approach is simple: **build each part by hand and check it works, then hand it to Argo CD.** One change at a time makes a failure easy to find, and the guide shows the real output of every check.
+
+## What is running
+
+|Layer|Choice|What it does|
+|---|---|---|
+|Kubernetes|K3s `v1.35.10+k3s1`|A small, real Kubernetes on a Pi 5 (Ubuntu Server 24.04.5 LTS). The build is two nodes: a control plane and a worker. Its bundled network plugin, kube-proxy, load balancer, ingress and storage are turned off on purpose, so each is replaced|
+|Networking|Cilium `1.20.4`|Pod networking, replaces kube-proxy, gives `LoadBalancer` services addresses on the home network, and implements the Gateway API|
+|Entry points|Gateway API `v1.6.3`|Two Gateways: one reachable only from the LAN, one for chosen public apps|
+|Certificates|cert-manager `v1.21.2`|Let's Encrypt wildcard certificate using the DNS challenge, so no inbound ports are needed|
+|Public access|Cloudflare Tunnel (`cloudflared` `2026.10.7`)|Public apps are reached through an outbound connection from the cluster. No router port forwarding. One DNS record per public app, no wildcard record|
+|Storage|OpenEBS `4.6.0` (hostpath) and csi-driver-nfs `v4.13.4`|Local volumes for disposable data. NFS volumes on a NAS, with `Retain`, for data that should survive a rebuild|
+|GitOps|Argo CD `v3.4.6` (chart `10.2.2`)|Applies this repository to the cluster and manages itself|
+|Apps|Homepage `v1.5.0`, SearXNG (a pinned dated tag)|A dashboard and a private search page, each added by putting one folder in `apps/`. Both are reachable from the LAN only|
+|Monitoring|kube-prometheus-stack chart `92.22.0` (Grafana 13.3.0, Prometheus v3.16.0, Alertmanager v0.34.2)|Metrics, dashboards and alerts, on LAN-only routes. Prometheus keeps 10 days of data, capped at 12 GB|
+|Private DNS|A local DNS server (Pi-hole in this guide)|One record per private name, pointing at the internal Gateway. There is no wildcard record|
+|Workstation|Dev container (kubectl 1.35, Helm 4.3.1, Kustomize `v5.8.1`)|Every command in the guide runs in the same container, so the tools match the guide|
+
+The versions are deliberately supported but not the newest, so that upgrading the cluster can be practised once the build is done.
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    LAN["LAN client"] -->|"private DNS name"| GWI["gateway-internal<br/>LAN only"]
+    NET["Internet visitor"] --> CF["Cloudflare"] -->|"tunnel (opened from the cluster)"| CFD["cloudflared"] --> GWE["gateway-external"]
+    GWI --> APP["Apps"]
+    GWE --> APP
+    GIT["This repository"] -->|"Argo CD"| CL["K3s on a Raspberry Pi 5"]
+```
+
+A name is public only when three separate things exist: a Cloudflare DNS record, a rule in the tunnel's configuration, and an `HTTPRoute` on the external Gateway. A private app never attaches to the external Gateway.
+
+## How Argo CD is used
+
+- **Infrastructure** (cert-manager, the Gateway, the tunnel, storage, Argo CD itself): one hand-written Application per folder, **manual sync**, no automatic pruning. Networking, certificates and storage are risky, so a person presses sync.
+- **Apps** (`hello`, `homepage`, `searxng`): one ApplicationSet watches the `apps/` folder. A new folder there becomes an Application by itself, with automatic sync and self-heal, and with pruning off.
+- **Monitoring** is an infrastructure Application, so it is also synced by hand.
+- **Kept outside Argo CD, on purpose:** Cilium and its address pool (a mistake there cuts the cluster off from the network), the Gateway API definitions, and the Secrets.
+
+## Repository layout
+
+```
+k3s-gitops/
+├── .devcontainer/        # dev container: the tools the guide uses
+├── infra/
+│   ├── cilium/           # Helm values, installed by hand (outside Argo CD)
+│   ├── cilium-config/    # address pool and layer 2 policy (outside Argo CD)
+│   ├── storage/          # openebs/ and csi-driver-nfs/
+│   ├── cert-manager/     # the controller
+│   ├── cert-manager-config/  # the certificate issuers
+│   ├── gateway/          # the two Gateways and the wildcard certificate
+│   ├── cloudflared/      # the tunnel
+│   ├── monitoring/       # Prometheus, Grafana and Alertmanager (Helm values and routes)
+│   └── argocd/           # Argo CD, its Applications and the apps ApplicationSet
+└── apps/
+    ├── hello/            # the first test app
+    ├── homepage/         # the dashboard
+    └── searxng/          # the private search page
+```
+
+Downloaded Helm charts (`infra/**/charts/`) are not committed.
+
+## Status
+
+|Part|State|
+|---|---|
+|Planning, workstation and dev container, Raspberry Pi preparation|Built and run on a Pi 5|
+|K3s, Cilium, storage, cert-manager, Gateway and first app, Cloudflare Tunnel|Built and run. A public test page loaded from a phone on mobile data|
+|Argo CD|Built and run. Eleven Applications are `Synced` and `Healthy`: eight infrastructure Applications and three apps|
+|More apps (Homepage, SearXNG)|Built and run from real output|
+|Monitoring (Prometheus, Grafana, Alertmanager)|Built and run. Disk wait on the USB stick is still being measured, so the chapter has open items|
+|DNS and troubleshooting|Built and run for the Pi-hole records, `dig`, `curl --resolve` and the browser. The router and macOS steps have not been run|
+|Maintenance and backup|etcd snapshots, copying a snapshot off the Pi, and backing up the Secrets that are not in Git have been run. A snapshot **restore** has not been run|
+|Worker node|A second Pi was joined as an agent on 25 Nov 2026 and reached `Ready`, so the cluster has two nodes|
+|Teardown and rebuild|Built and run. The second teardown and rebuild on 1 Dec 2026 ended with all eleven Applications `Synced` and `Healthy`|
+|Upgrading the cluster|Draft, never run|
+
+Known limits of the current build:
+
+- The public test page has no login. Put Cloudflare Access in front of anything real before publishing it.
+
+## The guide
+
+The guide is a set of Markdown chapters. Every chapter has the same four parts: **Why** (the idea in plain words), **Steps** (exact commands), **Checkpoint** (how to prove it worked) and **If it fails** (a troubleshooting table). Output copied from a real run is marked as real, with the date. Anything not yet run is marked **Reconstructed**.
+
+The chapters live in the [`docs`](https://claude.ai/chat/docs/) folder. Read them in this order:
+
+1. [Start here](https://claude.ai/chat/docs/00%20start%20here.md)
+2. [Planning and accounts](https://claude.ai/chat/docs/01%20planning%20and%20accounts.md)
+3. [Workstation and dev container setup](https://claude.ai/chat/docs/02%20-%20workstation%20and%20devcontainer.md)
+4. [Prepare the Raspberry Pis](https://claude.ai/chat/docs/03%20-%20prepare%20the%20Raspberry%20Pis.md)
+5. [Install K3s and connect kubectl](https://claude.ai/chat/docs/04%20install%20k3s%20and%20connect%20kubectl.md)
+6. [Cilium: networking, Gateway API and LoadBalancer IPs](https://claude.ai/chat/docs/05%20cilium%20networking.md)
+7. [Storage: local OpenEBS and NFS](https://claude.ai/chat/docs/06%20storage%20local%20OpenEBS%20and%20NFS.md)
+8. [cert-manager and HTTPS certificates](https://claude.ai/chat/docs/07%20cert%20manager%20and%20https%20certificates.md)
+9. [Gateway and your first app](https://claude.ai/chat/docs/08%20gateway%20and%20your%20first%20app.md)
+10. [Cloudflare Tunnel](https://claude.ai/chat/docs/09%20cloudflare%20tunnel.md)
+11. [Argo CD: install and first login](https://claude.ai/chat/docs/10%20Argo%20CD%20install%20and%20first%20login.md)
+12. [Argo CD: GitOps takes over](https://claude.ai/chat/docs/11%20Argo%20CD%20GitOps%20takes%20over.md)
+13. [More apps](https://claude.ai/chat/docs/12%20more%20apps.md)
+14. [Monitoring: Prometheus, Grafana and Alertmanager](https://claude.ai/chat/docs/13%20monitoring.md)
+15. [DNS and troubleshooting](https://claude.ai/chat/docs/14%20DNS%20and%20troubleshooting.md)
+16. [Maintenance and backup](https://claude.ai/chat/docs/15%20maintenance%20and%20backup.md)
+17. [Worker node](https://claude.ai/chat/docs/16%20worker%20node.md)
+18. [Teardown and rebuild](https://claude.ai/chat/docs/17%20Teardown%20and%20rebuild.md)
+19. [Upgrading the cluster](https://claude.ai/chat/docs/18%20Upgrading%20the%20cluster.md) (draft, not yet run)
+20. [Add services to the Homepage dashboard](https://claude.ai/chat/docs/19%20Add%20services%20to%20the%20Homepage%20dashboard.md)
+
+Appendices: [example files filled in](https://claude.ai/chat/docs/Appendix%20example%20files.md), [Hubble relay and UI](https://claude.ai/chat/docs/appendix%20hubble%20relay%20and%20ui.md), [Raspberry Pi LED behaviour](https://claude.ai/chat/docs/Appendix%20pi%20led%20behaviour.md), [remove the dev container](https://claude.ai/chat/docs/appendix%20remove%20the%20dev%20container.md), [version compatibility and sources](https://claude.ai/chat/docs/appendix%20version%20compatibility%20and%20sources.md).
+
+## Screenshots
+
+[Argo CD showing all eleven Applications Synced and Healthy](https://claude.ai/chat/docs/images/argocd-applications.png)
+
+[The Homepage dashboard listing the cluster's services](https://claude.ai/chat/docs/images/homepage-dashboard.png)
+
+[A Grafana dashboard showing node metrics from the cluster](https://claude.ai/chat/docs/images/grafana-dashboard.png)
+
+## Security
+
+- No secret is in this repository: no API tokens, tunnel credentials, `cert.pem`, kubeconfig or passwords. The `.gitignore` excludes them.
+- Four Secrets are created by hand with `kubectl` and are not managed by Argo CD: the tunnel credentials, the Cloudflare API token, `searxng-secret` and `grafana-admin`. A rebuild means creating them again. The chapter _Maintenance and backup_ shows how to back them up, encrypted and outside the repository.
+- An etcd snapshot holds every Secret in readable form, because this build does not turn on Secrets encryption. Keep snapshots out of the repository and store them encrypted.
+- Exposing a home cluster to the internet carries risk. Cloudflare terminates the traffic and can see it. Only chosen apps are published, one DNS record each.
+
+## Credit
+
+The design follows [`mitchross/k3s-argocd-starter`](https://github.com/mitchross/k3s-argocd-starter), used for reading only. This repository is released under the [MIT licence](https://claude.ai/chat/LICENSE).
