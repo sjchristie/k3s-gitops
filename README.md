@@ -88,38 +88,38 @@ Known limits of the current build:
 
 The guide is a set of Markdown chapters. Every chapter has the same four parts: **Why** (the idea in plain words), **Steps** (exact commands), **Checkpoint** (how to prove it worked) and **If it fails** (a troubleshooting table). Output copied from a real run is marked as real, with the date. Anything not yet run is marked **Reconstructed**.
 
-The chapters live in the [`docs`](https://claude.ai/chat/docs/) folder. Read them in this order:
+The chapters live in the [`docs`](docs/) folder. Read them in this order:
 
-1. [Start here](https://claude.ai/chat/docs/00%20start%20here.md)
-2. [Planning and accounts](https://claude.ai/chat/docs/01%20planning%20and%20accounts.md)
-3. [Workstation and dev container setup](https://claude.ai/chat/docs/02%20-%20workstation%20and%20devcontainer.md)
-4. [Prepare the Raspberry Pis](https://claude.ai/chat/docs/03%20-%20prepare%20the%20Raspberry%20Pis.md)
-5. [Install K3s and connect kubectl](https://claude.ai/chat/docs/04%20install%20k3s%20and%20connect%20kubectl.md)
-6. [Cilium: networking, Gateway API and LoadBalancer IPs](https://claude.ai/chat/docs/05%20cilium%20networking.md)
-7. [Storage: local OpenEBS and NFS](https://claude.ai/chat/docs/06%20storage%20local%20OpenEBS%20and%20NFS.md)
-8. [cert-manager and HTTPS certificates](https://claude.ai/chat/docs/07%20cert%20manager%20and%20https%20certificates.md)
-9. [Gateway and your first app](https://claude.ai/chat/docs/08%20gateway%20and%20your%20first%20app.md)
-10. [Cloudflare Tunnel](https://claude.ai/chat/docs/09%20cloudflare%20tunnel.md)
-11. [Argo CD: install and first login](https://claude.ai/chat/docs/10%20Argo%20CD%20install%20and%20first%20login.md)
-12. [Argo CD: GitOps takes over](https://claude.ai/chat/docs/11%20Argo%20CD%20GitOps%20takes%20over.md)
-13. [More apps](https://claude.ai/chat/docs/12%20more%20apps.md)
-14. [Monitoring: Prometheus, Grafana and Alertmanager](https://claude.ai/chat/docs/13%20monitoring.md)
-15. [DNS and troubleshooting](https://claude.ai/chat/docs/14%20DNS%20and%20troubleshooting.md)
-16. [Maintenance and backup](https://claude.ai/chat/docs/15%20maintenance%20and%20backup.md)
-17. [Worker node](https://claude.ai/chat/docs/16%20worker%20node.md)
-18. [Teardown and rebuild](https://claude.ai/chat/docs/17%20Teardown%20and%20rebuild.md)
-19. [Upgrading the cluster](https://claude.ai/chat/docs/18%20Upgrading%20the%20cluster.md) (draft, not yet run)
-20. [Add services to the Homepage dashboard](https://claude.ai/chat/docs/19%20Add%20services%20to%20the%20Homepage%20dashboard.md)
+1. [Start here](docs/00%20start%20here.md)
+2. [Planning and accounts](docs/01%20planning%20and%20accounts.md)
+3. [Workstation and dev container setup](docs/02%20-%20workstation%20and%20devcontainer.md)
+4. [Prepare the Raspberry Pis](docs/03%20-%20prepare%20the%20Raspberry%20Pis.md)
+5. [Install K3s and connect kubectl](docs/04%20install%20k3s%20and%20connect%20kubectl.md)
+6. [Cilium: networking, Gateway API and LoadBalancer IPs](docs/05%20cilium%20networking.md)
+7. [Storage: local OpenEBS and NFS](docs/06%20storage%20local%20OpenEBS%20and%20NFS.md)
+8. [cert-manager and HTTPS certificates](docs/07%20cert%20manager%20and%20https%20certificates.md)
+9. [Gateway and your first app](docs/08%20gateway%20and%20your%20first%20app.md)
+10. [Cloudflare Tunnel](docs/09%20cloudflare%20tunnel.md)
+11. [Argo CD: install and first login](docs/10%20Argo%20CD%20install%20and%20first%20login.md)
+12. [Argo CD: GitOps takes over](docs/11%20Argo%20CD%20GitOps%20takes%20over.md)
+13. [More apps](docs/12%20more%20apps.md)
+14. [Monitoring: Prometheus, Grafana and Alertmanager](docs/13%20monitoring.md)
+15. [DNS and troubleshooting](docs/14%20DNS%20and%20troubleshooting.md)
+16. [Maintenance and backup](docs/15%20maintenance%20and%20backup.md)
+17. [Worker node](docs/16%20worker%20node.md)
+18. [Teardown and rebuild](docs/17%20Teardown%20and%20rebuild.md)
+19. [Upgrading the cluster](docs/18%20Upgrading%20the%20cluster.md) (draft, not yet run)
+20. [Add services to the Homepage dashboard](docs/19%20Add%20services%20to%20the%20Homepage%20dashboard.md)
 
-Appendices: [example files filled in](https://claude.ai/chat/docs/Appendix%20example%20files.md), [Hubble relay and UI](https://claude.ai/chat/docs/appendix%20hubble%20relay%20and%20ui.md), [Raspberry Pi LED behaviour](https://claude.ai/chat/docs/Appendix%20pi%20led%20behaviour.md), [remove the dev container](https://claude.ai/chat/docs/appendix%20remove%20the%20dev%20container.md), [version compatibility and sources](https://claude.ai/chat/docs/appendix%20version%20compatibility%20and%20sources.md).
+Appendices: [example files filled in](docs/Appendix%20example%20files.md), [Hubble relay and UI](docs/appendix%20hubble%20relay%20and%20ui.md), [Raspberry Pi LED behaviour](docs/Appendix%20pi%20led%20behaviour.md), [remove the dev container](docs/appendix%20remove%20the%20dev%20container.md), [version compatibility and sources](docs/appendix%20version%20compatibility%20and%20sources.md).
 
 ## Screenshots
 
-[Argo CD showing all eleven Applications Synced and Healthy](https://claude.ai/chat/docs/images/argocd-applications.png)
+![Argo CD showing all eleven Applications Synced and Healthy](images/argocd-applications.png)
 
-[The Homepage dashboard listing the cluster's services](https://claude.ai/chat/docs/images/homepage-dashboard.png)
+![The Homepage dashboard listing the cluster's services](images/homepage-dashboard.png)
 
-[A Grafana dashboard showing node metrics from the cluster](https://claude.ai/chat/docs/images/grafana-dashboard.png)
+![A Grafana dashboard showing node metrics from the cluster](images/grafana-dashboard.png)
 
 ## Security
 
@@ -130,4 +130,4 @@ Appendices: [example files filled in](https://claude.ai/chat/docs/Appendix%20exa
 
 ## Credit
 
-The design follows [`mitchross/k3s-argocd-starter`](https://github.com/mitchross/k3s-argocd-starter), used for reading only. This repository is released under the [MIT licence](https://claude.ai/chat/LICENSE).
+The design follows [`mitchross/k3s-argocd-starter`](https://github.com/mitchross/k3s-argocd-starter), used for reading only. This repository is released under the [MIT licence](LICENSE).
