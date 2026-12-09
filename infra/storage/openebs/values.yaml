@@ -1,0 +1,21 @@
+# Only the LocalPV hostpath provisioner is wanted.
+# Chart 4.6.0 turns everything else on by default.
+engines:
+  local:
+    lvm:
+      enabled: false
+    zfs:
+      enabled: false
+  replicated:
+    mayastor:
+      enabled: false
+
+# The pre-upgrade check Job is not needed on a first install.
+preUpgradeHook:
+  enabled: false
+
+# Log collection (Loki, with MinIO, and Alloy) is on by default.
+loki:
+  enabled: false
+alloy:
+  enabled: false
