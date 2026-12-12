@@ -1,0 +1,11 @@
+tunnel: d3e600f6-d767-4a16-b7e4-528df0d0b598
+credentials-file: /etc/cloudflared/creds/credentials.json
+metrics: 0.0.0.0:2000
+no-autoupdate: true
+ingress:
+  - hostname: demo.christiehome.work
+    service: https://cilium-gateway-gateway-external.gateway.svc.cluster.local:443
+    originRequest:
+      originServerName: demo.christiehome.work
+      noTLSVerify: true
+  - service: http_status:404
