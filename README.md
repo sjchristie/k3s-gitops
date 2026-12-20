@@ -1,4 +1,4 @@
-📖 **Architecture Series & Trade-Offs:** [blog.christiehome.work](https://blog.christiehome.work) · **Related Builds:** [Kubernetes The Hard Way (Terraform + Proxmox)](https://github.com/christiehome?tab=repositories) · [End-to-End CI/CD App](https://github.com/christiehome?tab=repositories)
+📖 **Architecture Series & Trade-Offs:** [blog.christiehome.work](https://blog.christiehome.work)
 
 <div align="center">
 
@@ -9,10 +9,17 @@
 [![Cilium](https://img.shields.io/badge/Cilium-1.20.4-F8C517?style=for-the-badge&logo=cilium&logoColor=black)](https://cilium.io/)
 [![Argo CD](https://img.shields.io/badge/Argo%20CD-v3.4.6-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://argo-cd.readthedocs.io/)
 [![Gateway API](https://img.shields.io/badge/Gateway%20API-v1.6.3-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://gateway-api.sigs.k8s.io/)
+[![cert-manager](https://img.shields.io/badge/cert--manager-v1.21.2-326CE5?style=for-the-badge&logo=letsencrypt&logoColor=white)](https://cert-manager.io/)
+[![Cloudflare Tunnel](https://img.shields.io/badge/Cloudflare%20Tunnel-2026.10.7-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+[![Prometheus](https://img.shields.io/badge/Prometheus-v3.16.0-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/)
+[![Grafana](https://img.shields.io/badge/Grafana-13.3.0-F46800?style=for-the-badge&logo=grafana&logoColor=white)](https://grafana.com/)
+[![OpenEBS](https://img.shields.io/badge/OpenEBS-4.6.0-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://openebs.io/)
+[![Helm](https://img.shields.io/badge/Helm-4.3.1-0F1689?style=for-the-badge&logo=helm&logoColor=white)](https://helm.sh/)
 [![Platform](https://img.shields.io/badge/Raspberry%20Pi-5-A22846?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
+[![OS](https://img.shields.io/badge/Ubuntu%20Server-24.04.5%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/download/raspberry-pi)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-[What is Running](#what-is-running) · [Architecture](#how-the-pieces-fit) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Step-by-Step Guide](#the-guide) · [Screenshots](#screenshots) · [Topics](#project-topics)
+[What is Running](#what-is-running) · [Architecture](#how-the-pieces-fit) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Step-by-Step Guide](#the-guide) · [Screenshots](#screenshots) · [Security](#security)
 
 </div>
 
@@ -21,12 +28,6 @@
 A [K3s](https://k3s.io/) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
 
 The approach is simple: **build each part by hand and check it works, then hand it to Argo CD.** One change at a time makes a failure easy to find, and the guide shows the real output of every check.
-
-## Project Topics
-
-Copy and paste these tags into your GitHub repository's **About → Topics** settings:
-
-`k3s` `kubernetes` `gitops` `argocd` `cilium` `gateway-api` `raspberry-pi` `homelab` `cloudflare-tunnel` `cert-manager` `prometheus` `grafana` `openebs` `self-hosted`
 
 ## What is running
 
