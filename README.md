@@ -1,3 +1,5 @@
+📖 Architecture Series & Trade-Offs: blog.christiehome.work · Related Builds: Kubernetes The Hard Way (Terraform + Proxmox) · End-to-End CI/CD App
+
 # k3s-gitops: a Raspberry Pi 5 Kubernetes cluster, built by hand and then run from Git
 
 A [K3s](https://k3s.io/) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
