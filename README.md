@@ -3,7 +3,7 @@
 <div align="center">
 
 # k3s-gitops
-### A Raspberry Pi 5 Kubernetes cluster, built by hand and then run from Git
+### Production-Style Kubernetes & GitOps on Bare-Metal ARM64 (Raspberry Pi 5)
 
 [![Kubernetes](https://img.shields.io/badge/K3s-v1.35.10%2Bk3s1-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://k3s.io/)
 [![Cilium](https://img.shields.io/badge/Cilium-1.20.4-F8C517?style=for-the-badge&logo=cilium&logoColor=black)](https://cilium.io/)
@@ -19,15 +19,21 @@
 [![OS](https://img.shields.io/badge/Ubuntu%20Server-24.04.5%20LTS-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://ubuntu.com/download/raspberry-pi)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-[What is Running](#what-is-running) · [Architecture](#how-the-pieces-fit) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Step-by-Step Guide](#the-guide) · [Screenshots](#screenshots) · [Security](#security)
+[Executive Summary](#executive-summary) · [Architecture](#how-the-pieces-fit) · [Tech Stack](#what-is-running) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Runbooks & Guide](#the-guide) · [Screenshots](#screenshots) · [Security](#security)
 
 </div>
 
 ---
 
-A [K3s](https://k3s.io/) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
+## Executive Summary
 
-The approach is simple: **build each part by hand and check it works, then hand it to Argo CD.** One change at a time makes a failure easy to find, and the guide shows the real output of every check.
+A multi-node [K3s](https://k3s.io/) cluster running on Raspberry Pi 5 hardware (Ubuntu Server 24.04.5 LTS), designed to mirror production platform engineering patterns rather than default out-of-the-box tooling. Bundled networking, `kube-proxy`, load balancing, ingress, and storage are intentionally disabled and replaced with **Cilium**, **Kubernetes Gateway API**, **cert-manager**, **Cloudflare Tunnels**, **OpenEBS/NFS**, and **Argo CD**.
+
+* **Zero-Trust Public Ingress:** Public workloads are exposed exclusively via outbound Cloudflare Tunnels—zero router port forwarding and no wildcard DNS records.
+* **Split-Horizon Traffic Routing:** Separate `gateway-internal` (LAN-only via Pi-hole) and `gateway-external` entry points enforce strict network boundaries between private management tools and public apps.
+* **Blast-Radius-Aware GitOps:** Core infrastructure uses manual sync without auto-pruning to prevent accidental outages, while user applications auto-sync via an Argo CD `ApplicationSet`.
+* **Validated Disaster Recovery:** Full cluster teardown, bare-metal rebuild, secret restoration, and `etcd` snapshot workflows tested and verified end-to-end across a 2-node control-plane/worker topology.
+* **Reproducible Tooling & Documentation:** Includes a pinned `.devcontainer` environment and 20 verified operational runbooks capturing real command outputs and troubleshooting steps.
 
 ## What is running
 
