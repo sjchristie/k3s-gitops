@@ -1,24 +1,24 @@
-📖 **Architecture Series & Trade-Offs:** [blog.christiehome.work](https://christiehome.work) · **Related Builds:** [Kubernetes The Hard Way (Terraform + Proxmox)](https://github.com) · [End-to-End CI/CD App](https://github.com)
+📖 **Architecture Series & Trade-Offs:** [blog.christiehome.work](https://blog.christiehome.work) · **Related Builds:** [Kubernetes The Hard Way (Terraform + Proxmox)](https://github.com/christiehome?tab=repositories) · [End-to-End CI/CD App](https://github.com/christiehome?tab=repositories)
 
 <div align="center">
 
 # k3s-gitops
 ### A Raspberry Pi 5 Kubernetes cluster, built by hand and then run from Git
 
-[![Kubernetes](https://shields.io)](https://k3s.io)
-[![Cilium](https://shields.io)](https://cilium.io)
-[![Argo CD](https://shields.io)](https://readthedocs.io)
-[![Gateway API](https://shields.io)](https://k8s.io)
-[![Platform](https://shields.io)](https://raspberrypi.com)
-[![License](https://shields.io)](LICENSE)
+[![Kubernetes](https://img.shields.io/badge/K3s-v1.35.10%2Bk3s1-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://k3s.io/)
+[![Cilium](https://img.shields.io/badge/Cilium-1.20.4-F8C517?style=for-the-badge&logo=cilium&logoColor=black)](https://cilium.io/)
+[![Argo CD](https://img.shields.io/badge/Argo%20CD-v3.4.6-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://argo-cd.readthedocs.io/)
+[![Gateway API](https://img.shields.io/badge/Gateway%20API-v1.6.3-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://gateway-api.sigs.k8s.io/)
+[![Platform](https://img.shields.io/badge/Raspberry%20Pi-5-A22846?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
-[What is Running](#what-is-running) · [Architecture](#how-the-pieces-fit) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Step-by-Step Guide](#the-guide) · [Topics](#project-topics)
+[What is Running](#what-is-running) · [Architecture](#how-the-pieces-fit) · [GitOps Strategy](#how-argo-cd-is-used) · [Repo Layout](#repository-layout) · [Status](#status) · [Step-by-Step Guide](#the-guide) · [Screenshots](#screenshots) · [Topics](#project-topics)
 
 </div>
 
 ---
 
-A [K3s](https://k3s.io) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
+A [K3s](https://k3s.io/) cluster on a Raspberry Pi 5, with its networking, certificates, public access and deployments all described in this repository. It comes with a step-by-step guide that takes a reader from an empty Pi to a working cluster, one verified chapter at a time. The guide builds a two-node cluster: a Raspberry Pi 5 as the control plane and a second Pi as a worker, which the chapter _Worker node_ covers.
 
 The approach is simple: **build each part by hand and check it works, then hand it to Argo CD.** One change at a time makes a failure easy to find, and the guide shows the real output of every check.
 
@@ -68,7 +68,7 @@ A name is public only when three separate things exist: a Cloudflare DNS record,
 
 ## Repository layout
 
-```text
+```
 k3s-gitops/
 ├── .devcontainer/        # dev container: the tools the guide uses
 ├── infra/
@@ -135,3 +135,23 @@ The chapters live in the [`docs`](docs/) folder. Read them in this order:
 19. [Upgrading the cluster](docs/18%20Upgrading%20the%20cluster.md) (draft, not yet run)
 20. [Add services to the Homepage dashboard](docs/19%20Add%20services%20to%20the%20Homepage%20dashboard.md)
 
+Appendices: [example files filled in](docs/Appendix%20example%20files.md), [Hubble relay and UI](docs/appendix%20hubble%20relay%20and%20ui.md), [Raspberry Pi LED behaviour](docs/Appendix%20pi%20led%20behaviour.md), [remove the dev container](docs/appendix%20remove%20the%20dev%20container.md), [version compatibility and sources](docs/appendix%20version%20compatibility%20and%20sources.md).
+
+## Screenshots
+
+![Argo CD showing all eleven Applications Synced and Healthy](images/argocd-applications.png)
+
+![The Homepage dashboard listing the cluster's services](images/homepage-dashboard.png)
+
+![A Grafana dashboard showing node metrics from the cluster](images/grafana-dashboard.png)
+
+## Security
+
+- No secret is in this repository: no API tokens, tunnel credentials, `cert.pem`, kubeconfig or passwords. The `.gitignore` excludes them.
+- Four Secrets are created by hand with `kubectl` and are not managed by Argo CD: the tunnel credentials, the Cloudflare API token, `searxng-secret` and `grafana-admin`. A rebuild means creating them again. The chapter _Maintenance and backup_ shows how to back them up, encrypted and outside the repository.
+- An etcd snapshot holds every Secret in readable form, because this build does not turn on Secrets encryption. Keep snapshots out of the repository and store them encrypted.
+- Exposing a home cluster to the internet carries risk. Cloudflare terminates the traffic and can see it. Only chosen apps are published, one DNS record each.
+
+## Credit
+
+The design follows [`mitchross/k3s-argocd-starter`](https://github.com/mitchross/k3s-argocd-starter), used for reading only. This repository is released under the [MIT licence](LICENSE).
